@@ -1,3 +1,4 @@
+#include <stddef.h>
 #include "pc_binary_run_vertical_u32.h"
 #include <stdint.h>
 #include <stdio.h>
