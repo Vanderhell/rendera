@@ -1,8 +1,7 @@
-<p align="center"><img src="assets/banner.svg" alt="Rendera — Text, display, pixel and layout helpers"></p>
+<p align="center"><img src="assets/banner.svg" alt="Rendera"></p>
 
 # Rendera
 
-**Text, display, pixel and layout helpers.**
 
 > **Status: imported for review; not release-ready.** Candidate assignment and current verification are provisional; see [Audit](docs/AUDIT.md).
 
