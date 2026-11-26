@@ -8,6 +8,7 @@ Status: **PARTIAL ? source/API productization is complete for this repository; f
 - GCC 16.1.0, MSVC 19.42.34444 and ClangCL 19.1.5 passed strict Debug and Release matrices, 24/24 CTest entries each. Independent public headers compile as C; aggregate inclusion and linking compile from C++.
 - Installed `find_package` and `add_subdirectory` consumers, direct C99 selected-source integration, and whole-archive symbol inspection passed. Exactly 18 external production symbols were found, all in the `rendera_` namespace.
 - Standalone Windows Clang GNU-driver configuration: NOT RUN because required Windows CRT import libraries are absent. ASan and UBSan: NOT RUN because available runtimes could not be linked; see `TESTING.md`.
+- Exact-commit Actions run `45836687692` for `add483f6bdcecd562e70e804a3d7e292b189be76`: all eight jobs failed before running any steps; remote test execution is **NOT RUN**. [Workflow](https://github.com/Vanderhell/rendera/actions/runs/45836687692).
 - ESP32-S3: **HW NOT VERIFIED**. Per-function timing and isolated flash/RAM/stack: **NOT MEASURED**.
 - A full independent contract-by-contract oracle test suite has not yet been established for all operations. Existing historical test artifacts are preserved; only the four root tests and the new direct coverage test are registered.
 

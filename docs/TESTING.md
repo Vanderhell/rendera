@@ -26,7 +26,7 @@ Executed local strict test matrix (24/24 tests in each configuration):
 - ClangCL 19.1.5 Debug and Release: PASS.
 - Standalone Clang 22.1.8 GNU-driver build on Windows: NOT RUN; CMake compiler probe could not link because the installed environment lacks `oldnames.lib` and `msvcrtd.lib`.
 - GCC ASan/UBSan: NOT RUN; this GCC distribution reports no sanitizer runtime libraries. WSL invocation is denied by the host environment. A ClangCL ASan probe also failed at configuration because the selected Debug CRT `/MDd` is incompatible with the installed sanitizer driver.
-- GitHub Actions for this revision: pending exact commit workflow execution.
+- GitHub Actions on commit `add483f6bdcecd562e70e804a3d7e292b189be76`: run `45836687692` ended in failure for all eight jobs before any step executed (`steps: []`). No remote build/test ran; remote CI result is **NOT RUN**. [Workflow](https://github.com/Vanderhell/rendera/actions/runs/45836687692).
 - ESP32-S3 current revision: **HW NOT VERIFIED**.
 
 The 24 checks comprise five enabled operation tests, 18 individually compiled public headers, and one C++ inclusion/link test. The direct API test calls all 18 public functions. It has representative boundaries and 100,000 deterministic iterations for cubic progress, ping-pong progress and glyph row byte calculations. It is not a complete independent mathematical oracle suite for every operation. The 58 archived module files were byte-verified before moving under `tests/oracle`; they are preserved but are not all enabled as tests in this CMake revision.
