@@ -1,0 +1,26 @@
+#ifndef RENDERA_LEGACY_COMPAT_H
+#define RENDERA_LEGACY_COMPAT_H
+/* Source migration aliases for the former pc_ API. */
+#include "rendera.h"
+#define pc_anim_ease_cubic_inout_q rendera_anim_ease_cubic_inout_q
+#define pc_anim_ease_cubic_in_q rendera_anim_ease_cubic_in_q
+#define pc_anim_pingpong_progress_q rendera_anim_pingpong_progress_q
+#define pc_binary_run_vertical_u32 rendera_binary_run_vertical_u32
+#define pc_font_pixel_size_u32 rendera_font_pixel_size_u32
+#define pc_glyph_row_bytes_u32 rendera_glyph_row_bytes_u32
+#define pc_hsl_to_rgb_q rendera_hsl_to_rgb_q
+#define pc_hsv_to_rgb_q rendera_hsv_to_rgb_q
+#define pc_layout_center_i32 rendera_layout_center_i32
+#define pc_layout_cover_aspect_i32 rendera_layout_cover_aspect_i32
+#define pc_layout_fit_aspect_i32 rendera_layout_fit_aspect_i32
+#define pc_layout_letterbox_i32 rendera_layout_letterbox_i32
+#define pc_layout_margin_apply_i32 rendera_layout_margin_apply_i32
+#define pc_layout_padding_apply_i32 rendera_layout_padding_apply_i32
+#define pc_text_cursor_x_i32 rendera_text_cursor_x_i32
+#define pc_text_line_count_u32 rendera_text_line_count_u32
+#define pc_text_width_sum_i32 rendera_text_width_sum_i32
+#define pc_text_wrap_index_u32 rendera_text_wrap_index_u32
+#define pc_hsl_rgb_u8_t rendera_hsl_rgb_u8_t
+#define pc_rgb_u8_t rendera_rgb_u8_t
+#define pc_layout_rect_i32_t rendera_layout_rect_i32_t
+#endif

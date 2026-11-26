@@ -1,16 +1,11 @@
-# Rendera Family Guide
+# Functional guide
 
-Project focus: Text, display, pixel and layout helpers.
+Rendera groups 18 independent operations into five practical areas:
 
-The family labels reflect source-catalog metadata. Similar names or family labels do not imply equivalent contracts. Read the public header, implementation, and test evidence for the selected primitive.
+- **Animation:** normalized cubic easing and tick-based ping-pong progress.
+- **Raster and glyph metrics:** vertical nonzero run scans and row-byte/pixel-size calculations.
+- **Color conversion:** HSV/HSL fixed-point inputs to RGB byte channel values.
+- **Integer layout:** centering, fit/cover scaling, letterboxing, margins and padding with checked dimensions.
+- **Text metrics:** cursor placement, advance summation, line counting and wrap-index lookup.
 
-## Catalog families
-
-- `bit_operations_and_coding`: 1 candidate package(s).
-- `general_helpers`: 11 candidate package(s).
-- `q_format_and_numeric`: 5 candidate package(s).
-- `vectors_shapes_and_intersections`: 1 candidate package(s).
-
-## Readiness
-
-This tree is an import and review workspace rather than a validated release. See `docs/AUDIT.md` and `docs/TESTING.md` for direct-test gaps and verification limits.
+Each implementation is a separate C source file. Include only the required operation header and compile the corresponding source for direct source integration. All public names use the `rendera_` namespace. See [API Reference](API_REFERENCE.md) for exact arithmetic and failure behavior.

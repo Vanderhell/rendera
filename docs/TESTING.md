@@ -1,34 +1,34 @@
-# Rendera Testing
+# Testing
 
-## Reproduce the strict C99 host checks
+## Local commands
 
 ```sh
-cmake -S . -B build -DBUILD_TESTING=ON -DSTRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build -DRENDERA_BUILD_TESTS=ON -DRENDERA_STRICT_WARNINGS=ON
 cmake --build build --config Debug
 ctest --test-dir build -C Debug --output-on-failure
-cmake -S . -B build-release -DBUILD_TESTING=ON -DSTRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Release
+cmake -S . -B build-release -DRENDERA_BUILD_TESTS=ON -DRENDERA_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Release
 cmake --build build-release --config Release
 ctest --test-dir build-release -C Release --output-on-failure
 ```
 
-## Recorded host results (2026-11-23)
+The `CHECK` assertions in the new direct coverage test remain active independently of `NDEBUG`. Preserved legacy tests use `assert`; their test targets explicitly undefine `NDEBUG` in Debug and Release. CMake also builds each public header independently as C and checks aggregate inclusion/linkage from C++.
 
-- GCC 16.1.0 Debug/Release: PASS (8 / 8 CTest entries).
-- Clang 22.1.8 Debug/Release: PASS (8 / 8 CTest entries).
-- MSVC Debug/Release: PASS / PASS (local project run plus private Actions for projects with remotes).
-- GCC 13.3.0 ASan/UBSan: PASS / PASS on the current source revision (Ubuntu 24.04 via WSL locally or private Actions).
-- Root CTest C source files: 4.
-- Direct-call inventory: 5/20 names occur in root CTest source files; 5 have a direct call in preserved module test sources; 15 have no located direct call.
+## Current test inventory
 
-The call inventory is syntactic evidence, not a review of test assertions, oracle independence, or semantic completeness. CMake currently enables compatible module test sources by default; project test status is reported separately and must be checked before treating any source call as validated. Release checks remain active through `-UNDEBUG` (GCC/Clang) or `/UNDEBUG` (MSVC) on test targets.
+There are 18 implemented public callable APIs. `direct_api_coverage.c` calls all 18 directly and includes fixed-seed 100,000-iteration checks for cubic easing, ping-pong mapping and glyph row-byte arithmetic, plus representative boundaries and invalid inputs across all families. Four preserved tests remain enabled for binary run scanning and the three animation operations. Original module test sources and catalog files are byte-preserved under `tests/oracle/legacy_modules` and `tests/oracle/catalog`; a complete independent oracle migration for every module is not claimed.
 
-## ESP32-S3 evidence
+## Results and limitations
 
-- Current hardware status: `HW NOT VERIFIED`; COM36 was not present in the current device inventory on 2026-11-23. No device was modified.
-- Individual per-API hardware checks, cycle counts and isolated memory measurements: NOT RUN.
-- Any project marker below is historical project-suite evidence from 2026-11-19, not current hardware verification.
+Executed local strict test matrix (24/24 tests in each configuration):
 
-- Device: COM36, ESP32-S3 revision 0.2, configured at 240 MHz with 16 MB flash and 8 MB PSRAM.
-- Project marker: `RENDERA_ALL4_PASS` — 4 compiled root-test programs reported PASS.
-- This run exercises project test programs; it does not report a separately identified hardware test for every public API.
-- Archived tests outside the root CTest wiring are not covered by this result.
+- GCC 16.1.0 Debug and Release: PASS.
+- MSVC 19.42.34444 Debug and Release: PASS.
+- ClangCL 19.1.5 Debug and Release: PASS.
+- Standalone Clang 22.1.8 GNU-driver build on Windows: NOT RUN; CMake compiler probe could not link because the installed environment lacks `oldnames.lib` and `msvcrtd.lib`.
+- GCC ASan/UBSan: NOT RUN; this GCC distribution reports no sanitizer runtime libraries. WSL invocation is denied by the host environment. A ClangCL ASan probe also failed at configuration because the selected Debug CRT `/MDd` is incompatible with the installed sanitizer driver.
+- GitHub Actions for this revision: pending exact commit workflow execution.
+- ESP32-S3 current revision: **HW NOT VERIFIED**.
+
+The 24 checks comprise five enabled operation tests, 18 individually compiled public headers, and one C++ inclusion/link test. The direct API test calls all 18 public functions. It has representative boundaries and 100,000 deterministic iterations for cubic progress, ping-pong progress and glyph row byte calculations. It is not a complete independent mathematical oracle suite for every operation. The 58 archived module files were byte-verified before moving under `tests/oracle`; they are preserved but are not all enabled as tests in this CMake revision.
+
+Additional integration checks passed: installed `find_package(Rendera)` C consumer, `add_subdirectory()` C consumer, direct-source strict C99 example, and whole-archive symbol inspection (18 exported symbols, all `rendera_` prefixed). These are local checks, not hardware or remote CI evidence.

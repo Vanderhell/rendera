@@ -6,7 +6,7 @@ Compact graphics and raster-oriented coordinate, color, and pixel operations.
 
 ## Capabilities
 
-The library provides independent C functions for the operations represented by its public headers. Functions are intended for deterministic use in embedded and systems code; consult the API reference for exact mathematical definitions, ranges, and failure behavior.
+The library provides independent C functions for the operations represented by its public headers. It contains 18 implemented public C99 APIs for animation easing, raster scanning, color conversion, integer layout, glyph metrics, and text measurement. Functions use caller-owned memory and report invalid inputs through a boolean result. See the API reference for each operation?s exact limits and failure behavior.
 
 - C99 implementation with caller-owned inputs, outputs, and state
 - Separate source translation units for selective integration
@@ -14,8 +14,10 @@ The library provides independent C functions for the operations represented by i
 
 ## Build and test
 
+As a CMake dependency, use `add_subdirectory()` and link `Rendera::Rendera`, or install the package and call `find_package(Rendera CONFIG REQUIRED)`. Tests are opt-in and are not built when consumed by default.
+
 ```sh
-cmake -S . -B build -DBUILD_TESTING=ON -DSTRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Debug
+cmake -S . -B build -DRENDERA_BUILD_TESTS=ON -DRENDERA_STRICT_WARNINGS=ON -DCMAKE_BUILD_TYPE=Debug
 cmake --build build --config Debug
 ctest --test-dir build -C Debug --output-on-failure
 ```

@@ -1,211 +1,71 @@
-# Rendera API Reference
+# Rendera API reference
 
-## Scope and source of truth
+The installed headers are under `include/rendera/`. All operations return `true` on success and `false` for invalid pointers, invalid domains, or results that cannot be represented, except where an operation explicitly documents its own input model below. Unless stated otherwise, output parameters are written only after validation and calculation succeeds. Output pointers must designate distinct writable objects where an operation has multiple outputs.
 
-This inventory is extracted from the public `include/` headers. It repeats the declaration and adjacent header description so consumers can locate each primitive. This generated reference does **not** invent range, rounding, aliasing, or failure guarantees absent from the header. A missing contract detail is a review item, not an implied guarantee.
+## Animation
 
-Implemented public declarations in this tree: **20**. Candidate source packages assigned: **18**; candidate count is not API count.
+### `rendera_anim_ease_cubic_in_q`
+Header `rendera/rendera_anim_ease_cubic_in_q.h`. Computes `round_even(p^3 / 2^32)` in unsigned Q16.16. `p` must be in `[0,65536]`; result is in the same range. Null output or out-of-range progress fails without writing the output.
 
-An included declaration without a matching implementation in this project is not counted as an implemented public API. Such declarations are listed separately as dependencies or ownership gaps below.
+### `rendera_anim_ease_cubic_inout_q`
+Header `rendera/rendera_anim_ease_cubic_inout_q.h`. Symmetric cubic ease-in/out, with a single nearest-even rounding of the cubic segment. Input and result are unsigned Q16.16 in `[0,65536]`. Null output or input above 65536 fails without writing output.
 
-## Declarations
+### `rendera_anim_pingpong_progress_q`
+Header `rendera/rendera_anim_pingpong_progress_q.h`. Produces a triangle wave over elapsed ticks; `duration_ticks` is the half-cycle and must be nonzero. Output is unsigned Q16.16 in `[0,65536]`. Integer interpolation uses nearest-even rounding. Null output or zero duration fails without writing output. Period arithmetic uses 64 bits, so `2*duration` is representable for every `uint32_t` duration.
 
-### `pc_anim_ease_cubic_in_q`
+## Raster and glyph metrics
 
-- Header: `include/pc_anim_ease_cubic_in_q.h`
-- Declaration: `bool pc_anim_ease_cubic_in_q(uint32_t progress_q16_16, uint32_t *eased_q16_16);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3589_anim-ease-cubic-in-q_pc_anim_ease_cubic_in_q.c`
-- Test inventory: The root test-source scan found a direct call in a CTest-wired source. Review that test's assertions and oracle before relying on it.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_binary_run_vertical_u32`
+Header `rendera/rendera_binary_run_vertical_u32.h`. Counts consecutive nonzero bytes in a row-major image column beginning at `(x,start_y)`. Requires nonnull image/output, positive width/height, `x < width`, and `start_y <= height`; `start_y == height` succeeds with zero. Caller must provide at least `width*height` readable bytes and that extent must be representable as `size_t`. Invalid parameters fail without changing output.
 
-### `pc_anim_ease_cubic_inout_q`
+### `rendera_glyph_row_bytes_u32`
+Header `rendera/rendera_glyph_row_bytes_u32.h`. Returns `ceil(width*bits_per_pixel/8)`. Bits per pixel must be 1..32. Uses widened arithmetic; an unrepresentable `uint32_t` result or null output fails without a write. Zero width is valid and returns zero.
 
-- Header: `include/pc_anim_ease_cubic_inout_q.h`
-- Declaration: `bool pc_anim_ease_cubic_inout_q(uint32_t progress_q16_16, uint32_t *eased_q16_16);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3591_anim-ease-cubic-inout-q_pc_anim_ease_cubic_inout_q.c`
-- Test inventory: The root test-source scan found a direct call in a CTest-wired source. Review that test's assertions and oracle before relying on it.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_font_pixel_size_u32`
+Header `rendera/rendera_font_pixel_size_u32.h`. Multiplies integer pixel size by an unsigned Q16.16 scale and rounds nearest-even. Any uint32 size and scale are accepted if the rounded result fits `uint32_t`; null output or overflow fails without a write.
 
-### `pc_anim_pingpong_progress_q`
+## Color conversion
 
-- Header: `include/pc_anim_pingpong_progress_q.h`
-- Declaration: `bool pc_anim_pingpong_progress_q(uint32_t elapsed_ticks, uint32_t duration_ticks, uint32_t *progress_q16_16);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3584_anim-pingpong-progress-q_pc_anim_pingpong_progress_q.c`
-- Test inventory: The root test-source scan found a direct call in a CTest-wired source. Review that test's assertions and oracle before relying on it.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_hsv_to_rgb_q`
+Header `rendera/rendera_hsv_to_rgb_q.h`. Converts hue (`uint16_t`, modulo one turn) and saturation/value (unsigned Q16.16, each 0..65536) to RGB byte codes stored in `uint32_t` fields. Color channels use nearest-even rounding. Null output or either component above 65536 fails without modifying the structure.
 
-### `pc_binary_run_vertical_u32`
+### `rendera_hsl_to_rgb_q`
+Header `rendera/rendera_hsl_to_rgb_q.h`. Converts modulo-turn `uint16_t` hue and unsigned Q16.16 saturation/lightness (0..65536) to RGB byte codes in `uint32_t` fields, with nearest-even channel rounding. Invalid components or null output fail without modifying the structure.
 
-- Header: `include/pc_binary_run_vertical_u32.h`
-- Declaration: `bool pc_binary_run_vertical_u32(const uint8_t *image, uint32_t width, uint32_t height, uint32_t x, uint32_t start_y, uint32_t *run_length);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3512_binary-run-vertical-u32_pc_binary_run_vertical_u32.c`
-- Test inventory: The root test-source scan found a direct call in a CTest-wired source. Review that test's assertions and oracle before relying on it.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+## Integer layout
 
-### `pc_font_pixel_size_u32`
+### `rendera_layout_center_i32`
+Header `rendera/rendera_layout_center_i32.h`. Centers a child extent in a nonnegative container extent, returning `container_start + floor((container_extent-child_extent)/2)`. Negative extents, null output, or an origin outside `int32_t` fail without a write. Child extent may exceed container extent.
 
-- Header: `include/pc_font_pixel_size_u32.h`
-- Declaration: `bool pc_font_pixel_size_u32(uint32_t size, uint32_t scale_q16, uint32_t *pixels);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3680_font-pixel-size-u32_pc_font_pixel_size_u32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_layout_fit_aspect_i32`
+Header `rendera/rendera_layout_fit_aspect_i32.h`. Fits positive source dimensions within positive box dimensions while preserving aspect ratio. It does not upscale when the source already fits. The constrained dimension equals the box dimension; the other uses integer truncation. Output dimensions must be distinct nonnull pointers. Invalid/nonpositive dimensions or a zero rounded-down dimension fail without writes.
 
-### `pc_glyph_row_bytes_u32`
+### `rendera_layout_cover_aspect_i32`
+Header `rendera/rendera_layout_cover_aspect_i32.h`. Computes dimensions preserving positive source aspect ratio while covering the box. The unconstrained dimension uses ceiling division. Invalid/nonpositive dimensions, null/equal outputs, or an output above `INT32_MAX` fail without writes.
 
-- Header: `include/pc_glyph_row_bytes_u32.h`
-- Declaration: `bool pc_glyph_row_bytes_u32(uint32_t width, uint32_t bits_per_pixel, uint32_t *bytes);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3661_glyph-row-bytes-u32_pc_glyph_row_bytes_u32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_layout_letterbox_i32`
+Header `rendera/rendera_layout_letterbox_i32.h`. Fits positive source dimensions into the positive box while preserving aspect ratio. The limiting box dimension is filled; the other dimension is rounded down by integer division. Remaining pixels are centered with integer truncation (an odd spare pixel remains on the right/bottom). The operation may upscale. Null output, nonpositive dimensions, or a zero resulting dimension fails without writing the rectangle.
 
-### `pc_hsl_to_rgb_q`
+### `rendera_layout_margin_apply_i32`
+Header `rendera/rendera_layout_margin_apply_i32.h`. Adds nonnegative margins to origin and subtracts them from extent. Inputs width/height and all margins must be nonnegative; output origin and extents must fit `int32_t` and remaining extents cannot be negative. Four nonnull, pairwise-distinct output pointers are required. Failure preserves outputs.
 
-- Header: `include/pc_hsl_to_rgb_q.h`
-- Declaration: `bool pc_hsl_to_rgb_q(uint16_t hue_turns_q16, uint32_t saturation_q16, uint32_t lightness_q16, pc_hsl_rgb_u8_t *rgb);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3626_hsl-to-rgb-q_pc_hsl_to_rgb_q.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_layout_padding_apply_i32`
+Header `rendera/rendera_layout_padding_apply_i32.h`. Expands a rectangle outward by nonnegative padding: origin moves left/up and extent grows. Width/height and paddings must be nonnegative and every result must fit `int32_t`. Four nonnull, pairwise-distinct output pointers are required; failure preserves outputs.
 
-### `pc_hsv_to_rgb_q`
+## Text metrics
 
-- Header: `include/pc_hsv_to_rgb_q.h`
-- Declaration: `bool pc_hsv_to_rgb_q(uint16_t hue_turns_q16, uint32_t saturation_q16, uint32_t value_q16, pc_rgb_u8_t *rgb);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3624_hsv-to-rgb-q_pc_hsv_to_rgb_q.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_text_cursor_x_i32`
+Header `rendera/rendera_text_cursor_x_i32.h`. Adds the first `cursor_index` signed advances to `origin_x`. Requires output, `cursor_index <= count`, and a nonnull advances array when count is nonzero. Result must fit `int32_t`; failure preserves output.
 
-### `pc_layout_center_i32`
+### `rendera_text_width_sum_i32`
+Header `rendera/rendera_text_width_sum_i32.h`. Sums all signed advances in widened arithmetic and returns the nonnegative total as `uint32_t`. Null array is valid only when count is zero. Negative or greater-than-`UINT32_MAX` totals fail without writing output.
 
-- Header: `include/pc_layout_center_i32.h`
-- Declaration: `bool pc_layout_center_i32(int32_t container_start, int32_t container_extent, int32_t child_extent, int32_t *child_start);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3641_layout-center-i32_pc_layout_center_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+### `rendera_text_line_count_u32`
+Header `rendera/rendera_text_line_count_u32.h`. Greedily groups unsigned advances into lines of `max_width`; an item is not split, and an item wider than the limit occupies its own line. Width must be nonzero. Empty input succeeds with zero lines. Null array is valid only for zero count. Failure (including a line count beyond `UINT32_MAX`) preserves output.
 
-### `pc_layout_cover_aspect_i32`
+### `rendera_text_wrap_index_u32`
+Header `rendera/rendera_text_wrap_index_u32.h`. Returns the first item index on the zero-based requested line under the same greedy, unsplit-item rule as line counting. Requires nonempty input, nonzero width, output and a nonnull array. Line zero starts at index zero; nonexistent lines fail without writing output.
 
-- Header: `include/pc_layout_cover_aspect_i32.h`
-- Declaration: `bool pc_layout_cover_aspect_i32(int32_t source_width,int32_t source_height, int32_t box_width,int32_t box_height, int32_t *out_width,int32_t *out_height);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3649_layout-cover-aspect-i32_pc_layout_cover_aspect_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+## Notes
 
-### `pc_layout_fit_aspect_i32`
-
-- Header: `include/pc_layout_fit_aspect_i32.h`
-- Declaration: `bool pc_layout_fit_aspect_i32(int32_t source_width,int32_t source_height, int32_t box_width,int32_t box_height, int32_t *out_width,int32_t *out_height);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3648_layout-fit-aspect-i32_pc_layout_fit_aspect_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_layout_letterbox_i32`
-
-- Header: `include/pc_layout_letterbox_i32.h`
-- Declaration: `bool pc_layout_letterbox_i32(int32_t source_width,int32_t source_height, int32_t box_width,int32_t box_height, pc_layout_rect_i32_t *viewport);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3650_layout-letterbox-i32_pc_layout_letterbox_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_layout_margin_apply_i32`
-
-- Header: `include/pc_layout_margin_apply_i32.h`
-- Declaration: `bool pc_layout_margin_apply_i32(int32_t x, int32_t y, int32_t width, int32_t height, int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t *out_x, int32_t *out_y, int32_t *out_width, int32_t *out_height);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3654_layout-margin-apply-i32_pc_layout_margin_apply_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_layout_padding_apply_i32`
-
-- Header: `include/pc_layout_padding_apply_i32.h`
-- Declaration: `bool pc_layout_padding_apply_i32(int32_t x, int32_t y, int32_t width, int32_t height, int32_t left, int32_t top, int32_t right, int32_t bottom, int32_t *out_x, int32_t *out_y, int32_t *out_width, int32_t *out_height);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3655_layout-padding-apply-i32_pc_layout_padding_apply_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_linear_interp_ratio_u32`
-
-- Header: `include/roundmath/pc_linear_interp_ratio_u32.h`
-- Declaration: `bool pc_linear_interp_ratio_u32(uint32_t a, uint32_t b, uint32_t numerator, uint32_t denominator, uint32_t *result);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/support_pc_linear_interp_ratio_u32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_q_mul_round_even`
-
-- Header: `include/roundmath/q_mul_round_even.h`
-- Declaration: `bool pc_q_mul_round_even(int32_t a,int32_t b,unsigned fractional_bits,int32_t *product);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/support_pc_q_mul_round_even.c`
-- Test inventory: The root test-source scan found a direct call in a CTest-wired source. Review that test's assertions and oracle before relying on it.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_text_cursor_x_i32`
-
-- Header: `include/pc_text_cursor_x_i32.h`
-- Declaration: `bool pc_text_cursor_x_i32(int32_t origin_x, const int32_t *advances, size_t count, size_t cursor_index, int32_t *x);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3675_text-cursor-x-i32_pc_text_cursor_x_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_text_line_count_u32`
-
-- Header: `include/pc_text_line_count_u32.h`
-- Declaration: `bool pc_text_line_count_u32(const uint32_t *advances, size_t count, uint32_t max_width, uint32_t *lines);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3668_text-line-count-u32_pc_text_line_count_u32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_text_width_sum_i32`
-
-- Header: `include/pc_text_width_sum_i32.h`
-- Declaration: `bool pc_text_width_sum_i32(const int32_t *advances, size_t count, uint32_t *width);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3666_text-width-sum-i32_pc_text_width_sum_i32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
-
-### `pc_text_wrap_index_u32`
-
-- Header: `include/pc_text_wrap_index_u32.h`
-- Declaration: `bool pc_text_wrap_index_u32(const uint32_t *advances, size_t count, uint32_t max_width, uint32_t line, size_t *start_index);`
-- Header description: No adjacent API description found.
-- Valid ranges, rounding, failure and aliasing behavior: consult the complete header and implementation; any behavior not explicitly specified remains undocumented and needs review.
-- Implementation: `src/3669_text-wrap-index-u32_pc_text_wrap_index_u32.c`
-- Test inventory: No direct call was located by the current source inventory scan.
-- Per-API hardware result: NOT VERIFIED by the historical project-level marker; no API-isolated hardware check is recorded.
+For pointer-based array operations, the caller owns storage and is responsible for valid object extents. These APIs do not allocate memory. No floating-point math library is required by the production library.

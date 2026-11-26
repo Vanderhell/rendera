@@ -1,20 +1,7 @@
-# Rendera Architecture and integration
+# Architecture
 
-## Project layout
+The library is a C99 static target with 18 explicitly listed production translation units. Public declarations live in self-contained headers under `include/rendera/`; internal interpolation support is private under `src/internal/`.
 
-- `include/`: public C headers.
-- `src/`: staged implementation files linked by the static target.
-- `modules/`: preserved candidate packages and provenance, including source tests and historical hardware records when present.
-- `tests/`: tests registered by the root CMake configuration.
-- `catalog/modules.csv`: source-candidate mapping and artifact evidence.
+Operations use fixed-width integer types and caller-owned buffers. There is no required heap, operating-system service, global mutable state or external production dependency. CMake exposes `Rendera::Rendera`, supports `add_subdirectory()`, installation and `find_package(Rendera CONFIG)`. Tests and examples are opt-in.
 
-## CMake integration
-
-```cmake
-add_subdirectory(path/to/rendera)
-target_link_libraries(your_target PRIVATE rendera)
-```
-
-For selected-file integration, compile the corresponding `src/*.c` file(s) and add `include/` to the include path. Verify all transitive project dependencies and strict C99 compatibility for the selected subset; imported sources may still need dependency review.
-
-No operating-system service is required by the root library target. Check each selected primitive's implementation for allocation and stack requirements before embedded use.
+The historical headers, module snapshots and source catalogs are retained under `tests/` for migration/oracle review and are excluded from the installed include tree and production target.

@@ -1,17 +1,14 @@
-# Rendera Audit register
+# Audit status
 
-## Scope and current evidence
+Status: **PARTIAL ? source/API productization is complete for this repository; full independent numerical and hardware gates remain open.**
 
-- Project scope: Text, display, pixel and layout helpers.
-- Implemented public declarations inventoried from `include/` and matched to `src/`: 20.
-- Candidate package assignments: 18; assignments are provisional and do not establish API equivalence.
-- Root CTest C sources: 4.
-- Direct-call scan: 5 root-test source, 5 preserved module-test source, 15 without a located direct call.
-- Overall readiness: imported for review; not release-ready.
+- 18 implemented public callable APIs, all directly called by the enabled direct coverage test.
+- Current public function bodies match the preserved original implementations after namespace normalization for 18/18 operations. The ping-pong interpolation helper was moved to private static-inline support; its arithmetic body was retained. No production arithmetic defect was confirmed and no mathematical algorithm was changed.
+- Historical public headers were preserved byte-for-byte (56 files) under `tests/legacy_include_migration`; 58 archived module files were also hash-verified before moving under `tests/oracle/legacy_modules`.
+- GCC 16.1.0, MSVC 19.42.34444 and ClangCL 19.1.5 passed strict Debug and Release matrices, 24/24 CTest entries each. Independent public headers compile as C; aggregate inclusion and linking compile from C++.
+- Installed `find_package` and `add_subdirectory` consumers, direct C99 selected-source integration, and whole-archive symbol inspection passed. Exactly 18 external production symbols were found, all in the `rendera_` namespace.
+- Standalone Windows Clang GNU-driver configuration: NOT RUN because required Windows CRT import libraries are absent. ASan and UBSan: NOT RUN because available runtimes could not be linked; see `TESTING.md`.
+- ESP32-S3: **HW NOT VERIFIED**. Per-function timing and isolated flash/RAM/stack: **NOT MEASURED**.
+- A full independent contract-by-contract oracle test suite has not yet been established for all operations. Existing historical test artifacts are preserved; only the four root tests and the new direct coverage test are registered.
 
-## Remaining audit work
-
-- Manually review test assertions, independent references, and boundary/error behavior for every API; a direct-call scan does not prove meaningful coverage.
-- Add direct tests for the 15 implemented APIs with no located root or preserved module-test call.
-- Add and execute an individually identifiable hardware check for every API before claiming per-primitive ESP32-S3 coverage.
-- Measure per-API performance, isolated library flash/RAM, and stack use before making performance or footprint claims.
+This is not a release-readiness claim. Remaining collection-wide ownership and cross-library integration work also remains outside this repository audit.
