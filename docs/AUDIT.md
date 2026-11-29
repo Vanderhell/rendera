@@ -20,4 +20,4 @@ This is not a release-readiness claim. Remaining collection-wide ownership and c
 - Removed the unused generated `pc_` alias header from the installed public include tree; the supported 18-function namespaced API and implementation are unchanged.
 - GCC 16.1.0 strict C99 Debug and Release: 24/24 CTest PASS for source commit `f791ebecff57590830d2e8fc9c405299312bbef1`.
 - ClangCL, MSVC and sanitizers were not rerun for this follow-up. ESP32-S3 remains HW NOT VERIFIED.
-- The source commit is local and unpushed because the configured GitHub proxy was unavailable. Remote CI: NOT RUN.
+- The follow-up documentation commit is pushed. Exact-commit Actions run [46312887679](https://github.com/Vanderhell/rendera/actions/runs/46312887679) failed before all eight jobs started because of account payment/spending-limit status; remote tests are NOT RUN.

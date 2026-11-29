@@ -41,6 +41,6 @@ For source commit `f791ebecff57590830d2e8fc9c405299312bbef1`, removing the unuse
 - GCC 16.1.0 strict C99 Debug: 24/24 CTest PASS.
 - GCC 16.1.0 strict C99 Release: 24/24 CTest PASS.
 - ClangCL, MSVC, ASan, UBSan and ESP32-S3: not rerun for this change.
-- Push and exact-commit remote Actions: NOT RUN; the current push attempt is blocked by unavailable GitHub connectivity.
+- Exact-commit Actions for documentation commit `b0f363e5e016de1565e2306f5af6bfb8fa6b193b`: run [46312887679](https://github.com/Vanderhell/rendera/actions/runs/46312887679), 8/8 jobs failed before steps because GitHub reports account payment/spending-limit status. Remote tests are NOT RUN.
 
 The public 18-function `rendera_` API and its implementation were unchanged.
