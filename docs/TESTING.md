@@ -32,3 +32,15 @@ Executed local strict test matrix (24/24 tests in each configuration):
 The 24 checks comprise five enabled operation tests, 18 individually compiled public headers, and one C++ inclusion/link test. The direct API test calls all 18 public functions. It has representative boundaries and 100,000 deterministic iterations for cubic progress, ping-pong progress and glyph row byte calculations. It is not a complete independent mathematical oracle suite for every operation. The 58 archived module files were byte-verified before moving under `tests/oracle`; they are preserved but are not all enabled as tests in this CMake revision.
 
 Additional integration checks passed: installed `find_package(Rendera)` C consumer, `add_subdirectory()` C consumer, direct-source strict C99 example, and whole-archive symbol inspection (18 exported symbols, all `rendera_` prefixed). These are local checks, not hardware or remote CI evidence.
+
+
+## Post-alias-removal source validation
+
+For source commit `f791ebecff57590830d2e8fc9c405299312bbef1`, removing the unused pre-release `include/rendera/legacy_compat.h` and setting the unreleased package version to 0.2.0:
+
+- GCC 16.1.0 strict C99 Debug: 24/24 CTest PASS.
+- GCC 16.1.0 strict C99 Release: 24/24 CTest PASS.
+- ClangCL, MSVC, ASan, UBSan and ESP32-S3: not rerun for this change.
+- Push and exact-commit remote Actions: NOT RUN; the current push attempt is blocked by unavailable GitHub connectivity.
+
+The public 18-function `rendera_` API and its implementation were unchanged.
