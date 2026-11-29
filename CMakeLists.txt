@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(Rendera VERSION 0.1.0 LANGUAGES C)
+project(Rendera VERSION 0.2.0 LANGUAGES C)
 
 option(RENDERA_BUILD_TESTS "Build Rendera tests" OFF)
 option(RENDERA_BUILD_EXAMPLES "Build Rendera examples" OFF)

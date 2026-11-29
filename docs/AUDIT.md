@@ -4,7 +4,7 @@ Status: **PARTIAL ? source/API productization is complete for this repository; f
 
 - 18 implemented public callable APIs, all directly called by the enabled direct coverage test.
 - Current public function bodies match the preserved original implementations after namespace normalization for 18/18 operations. The ping-pong interpolation helper was moved to private static-inline support; its arithmetic body was retained. No production arithmetic defect was confirmed and no mathematical algorithm was changed.
-- Historical public headers were preserved byte-for-byte (56 files) under `tests/legacy_include_migration`; 58 archived module files were also hash-verified before moving under `tests/oracle/legacy_modules`.
+- Historical public headers were preserved byte-for-byte (56 files) under `tests/legacy_include_migration`; the generated `include/rendera/legacy_compat.h` alias layer was removed before a tagged release. 58 archived module files were also hash-verified before moving under `tests/oracle/legacy_modules`.
 - GCC 16.1.0, MSVC 19.42.34444 and ClangCL 19.1.5 passed strict Debug and Release matrices, 24/24 CTest entries each. Independent public headers compile as C; aggregate inclusion and linking compile from C++.
 - Installed `find_package` and `add_subdirectory` consumers, direct C99 selected-source integration, and whole-archive symbol inspection passed. Exactly 18 external production symbols were found, all in the `rendera_` namespace.
 - Standalone Windows Clang GNU-driver configuration: NOT RUN because required Windows CRT import libraries are absent. ASan and UBSan: NOT RUN because available runtimes could not be linked; see `TESTING.md`.
