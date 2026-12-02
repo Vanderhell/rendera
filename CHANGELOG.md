@@ -2,10 +2,9 @@
 
 ## 0.2.0 - Unreleased
 
-- Removed the pre-release `pc_` compatibility aliases from the installed include tree; the 18 `rendera_` functions remain the supported API.
+- The 18 `rendera_` functions are the supported public API.
 
-## Historical notes
+## Changes
 
-- Began migration to the `rendera_` product namespace and standalone CMake package.
-- Preserved historical headers and module artifacts under tests for verification.
+- Added the standalone CMake package and namespaced public headers.
 - Added direct coverage for the declared public operations.
