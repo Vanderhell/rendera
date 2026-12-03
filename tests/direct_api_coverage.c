@@ -4,6 +4,17 @@
 #include <stdio.h>
 #include <string.h>
 #define CHECK(x) do { if(!(x)){fprintf(stderr,"FAIL %s:%d: %s\n",__FILE__,__LINE__,#x);return 1;} } while(0)
+static uint32_t pingpong_reference(uint32_t elapsed, uint32_t duration)
+{
+ uint64_t period=(uint64_t)duration*UINT64_C(2);
+ uint64_t phase=(uint64_t)elapsed%period;
+ uint64_t folded=phase<=duration?phase:period-phase;
+ uint64_t numerator=folded*UINT64_C(65536);
+ uint64_t quotient=numerator/duration, remainder=numerator%duration;
+ if(remainder>(uint64_t)duration-remainder ||
+    (remainder==(uint64_t)duration-remainder && (quotient&1u)!=0u)) ++quotient;
+ return (uint32_t)quotient;
+}
 static uint32_t rng=0x91e10da5u; static uint32_t next(void){rng^=rng<<13;rng^=rng>>17;rng^=rng<<5;return rng;}
 int main(void){uint32_t u; int32_t s,s2; size_t z; rendera_rgb_u8_t rgb; rendera_hsl_rgb_u8_t hsl; rendera_layout_rect_i32_t rect; int32_t a[4]={4,5,-2,3}; uint32_t b[4]={3,4,9,2}; uint8_t image[12]={0,1,0,0,0,1,0,0,0,1,0,0};
  CHECK(rendera_anim_ease_cubic_in_q(0,&u)&&u==0); CHECK(rendera_anim_ease_cubic_in_q(65536,&u)&&u==65536); CHECK(!rendera_anim_ease_cubic_in_q(65537,&u)); u=0x12345678u; CHECK(!rendera_anim_ease_cubic_in_q(65537,&u)&&u==0x12345678u);
@@ -23,5 +34,5 @@ int main(void){uint32_t u; int32_t s,s2; size_t z; rendera_rgb_u8_t rgb; rendera
  CHECK(rendera_text_line_count_u32(b,4,7,&u)&&u==3); u=123u; CHECK(!rendera_text_line_count_u32(b,4,0,&u)&&u==123u);
  CHECK(rendera_text_wrap_index_u32(b,4,7,1,&z)&&z==2); z=123u; CHECK(!rendera_text_wrap_index_u32(b,4,7,9,&z)&&z==123u);
  /* Fixed-seed differential identities/bounds over 100,000 samples. */
- for(u=0;u<100000u;++u){uint32_t p=next()%65537u, dur=(next()%UINT32_MAX)+1u, t=next(); uint32_t e1,e2; CHECK(rendera_anim_ease_cubic_in_q(p,&e1)); CHECK(e1<=p); CHECK(rendera_anim_ease_cubic_inout_q(p,&e2)); CHECK(e2<=65536u); CHECK(rendera_anim_pingpong_progress_q(t,dur,&e1)); CHECK(e1<=65536u); {uint32_t w=next()&0x00ffffffu,bpp=1u+(next()%32u); CHECK(rendera_glyph_row_bytes_u32(w,bpp,&e1)); CHECK(e1==((uint64_t)w*bpp+7u)/8u);} }
+ for(u=0;u<100000u;++u){uint32_t p=next()%65537u, dur=(next()%UINT32_MAX)+1u, t=next(); uint32_t e1,e2; CHECK(rendera_anim_ease_cubic_in_q(p,&e1)); CHECK(e1<=p); CHECK(rendera_anim_ease_cubic_inout_q(p,&e2)); CHECK(e2<=65536u); CHECK(rendera_anim_pingpong_progress_q(t,dur,&e1)); CHECK(e1==pingpong_reference(t,dur)); {uint32_t w=next()&0x00ffffffu,bpp=1u+(next()%32u); CHECK(rendera_glyph_row_bytes_u32(w,bpp,&e1)); CHECK(e1==((uint64_t)w*bpp+7u)/8u);} }
  return 0;}
