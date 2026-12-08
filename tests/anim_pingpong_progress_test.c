@@ -1,4 +1,4 @@
-#include "pc_anim_pingpong_progress_q.h"
+#include <rendera/rendera_anim_pingpong_progress_q.h>
 
 #include <assert.h>
 #include <stdint.h>
@@ -19,18 +19,18 @@ int main(void)
     unsigned i;
     for(d=1u;d<=128u;++d)for(e=0u;e<=4u*d;++e){
         uint32_t out=99u;
-        assert(pc_anim_pingpong_progress_q(e,d,&out));
+        assert(rendera_anim_pingpong_progress_q(e,d,&out));
         assert(out==oracle(e,d));
     }
-    {uint32_t out=77u;assert(!pc_anim_pingpong_progress_q(0u,0u,&out)&&out==77u);assert(!pc_anim_pingpong_progress_q(0u,1u,0));}
+    {uint32_t out=77u;assert(!rendera_anim_pingpong_progress_q(0u,0u,&out)&&out==77u);assert(!rendera_anim_pingpong_progress_q(0u,1u,0));}
     for(i=0;i<100000u;++i){
         uint32_t elapsed,duration,out;
         state=state*UINT32_C(1664525)+UINT32_C(1013904223);elapsed=state;
         state=state*UINT32_C(1664525)+UINT32_C(1013904223);duration=state|1u;
-        assert(pc_anim_pingpong_progress_q(elapsed,duration,&out));
+        assert(rendera_anim_pingpong_progress_q(elapsed,duration,&out));
         assert(out==oracle(elapsed,duration));
     }
-    assert(pc_anim_pingpong_progress_q(UINT32_MAX,UINT32_MAX,&d)&&d==65536u);
-    assert(pc_anim_pingpong_progress_q(UINT32_MAX-1u,UINT32_C(0x7FFFFFFF),&d)&&d==0u);
+    assert(rendera_anim_pingpong_progress_q(UINT32_MAX,UINT32_MAX,&d)&&d==65536u);
+    assert(rendera_anim_pingpong_progress_q(UINT32_MAX-1u,UINT32_C(0x7FFFFFFF),&d)&&d==0u);
     return 0;
 }

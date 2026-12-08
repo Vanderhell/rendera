@@ -1,5 +1,5 @@
-#include "pc_anim_ease_cubic_in_q.h"
-#include "roundmath/q_mul_round_even.h"
+#include <rendera/rendera_anim_ease_cubic_in_q.h>
+#include "test_support/q_mul_round_even.h"
 
 #include <assert.h>
 #include <stdint.h>
@@ -19,15 +19,15 @@ int main(void)
     for(p=0;p<=65536u;++p){
         uint32_t out=UINT32_MAX;
         int32_t square,twice;
-        assert(pc_anim_ease_cubic_in_q(p,&out));
+        assert(rendera_anim_ease_cubic_in_q(p,&out));
         assert(out==exact_oracle(p)&&out<=p);
         if(p>0u)assert(out>=exact_oracle(p-1u));
-        assert(pc_q_mul_round_even((int32_t)p,(int32_t)p,16u,&square));
-        assert(pc_q_mul_round_even(square,(int32_t)p,16u,&twice));
+        assert(rendera_test_q_mul_round_even((int32_t)p,(int32_t)p,16u,&square));
+        assert(rendera_test_q_mul_round_even(square,(int32_t)p,16u,&twice));
         if((uint32_t)twice!=out)++differences;
     }
     assert(differences!=0u);
     printf("double-rounding mismatches: %lu / 65537\n",(unsigned long)differences);
-    {uint32_t out=17u;assert(!pc_anim_ease_cubic_in_q(65537u,&out)&&out==17u);assert(!pc_anim_ease_cubic_in_q(0u,0));}
+    {uint32_t out=17u;assert(!rendera_anim_ease_cubic_in_q(65537u,&out)&&out==17u);assert(!rendera_anim_ease_cubic_in_q(0u,0));}
     return 0;
 }
