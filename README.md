@@ -26,16 +26,7 @@ For direct integration, include the header for each selected operation and compi
 
 ## Validation status
 
-GCC 16.1.0 strict C99 Debug and Release passed 24/24 CTest entries on the current source revision. ClangCL 19.1.5 and MSVC 19.42 passed 24/24 in Debug and Release on the preceding source revision. ASan and UBSan: NOT RUN. ESP32-S3: HW NOT VERIFIED. Per-function cycles and isolated flash, static RAM, and stack: NOT MEASURED. See [Testing](docs/TESTING.md), [Audit](docs/AUDIT.md), and [Performance](docs/PERFORMANCE.md).
-
-
 ## Documentation
-
-- [API reference](docs/API_REFERENCE.md)
-- [Functional guide](docs/FAMILY_GUIDE.md)
-- [Architecture](docs/ARCHITECTURE.md)
-- [Testing](docs/TESTING.md)
-- [Performance](docs/PERFORMANCE.md)
 
 ## License
 
